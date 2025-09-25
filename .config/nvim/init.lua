@@ -31,8 +31,8 @@ vim.pack.add {
   -- debugging
   'https://github.com/mfussenegger/nvim-dap',
   'https://github.com/rcarriga/nvim-dap-ui',
--- dependency of nvim-dap-ui
-'https://github.com/nvim-neotest/nvim-nio',
+  -- dependency of nvim-dap-ui
+  'https://github.com/nvim-neotest/nvim-nio',
   "https://github.com/nvim-lua/plenary.nvim",
   -- misc
   'https://github.com/stevearc/conform.nvim',
@@ -96,8 +96,8 @@ require("nvim-treesitter").setup {
     "query",
     "dart",
   },
-  sync_install = false,   -- don’t block startup
-  auto_install = false,   -- don’t try to auto-install on open
+  sync_install = false, -- don’t block startup
+  auto_install = false, -- don’t try to auto-install on open
   highlight = { enable = true },
 }
 
@@ -108,6 +108,51 @@ vim.diagnostic.config({
   update_in_insert = false,
   severity_sort = true,
 })
+
+
+local dap = require("dap")
+dap.configurations.dart = {}
+
+dap.configurations.flutter = {
+  {
+    name = "Launch Flutter App",
+    type = "flutter", -- 👈 important: force flutter instead of dart
+    request = "launch",
+    flutterSdkPath = "/Users/mloucks/fvm/default/bin/flutter",
+    dartSdkPath = "/Users/mloucks/fvm/default/bin/dart",
+    program = "${workspaceFolder}/lib/main.dart", -- adjust if you want staging/dev targets
+    cwd = "${workspaceFolder}",
+    toolArgs = { "run" },                         -- ensures "flutter run" is used
+  },
+}
+dap.configurations.dart = {
+  {
+    name = "Launch Flutter App",
+    type = "flutter", -- 👈 important: force flutter instead of dart
+    request = "launch",
+    flutterSdkPath = "/Users/mloucks/fvm/default/bin/flutter",
+    dartSdkPath = "/Users/mloucks/fvm/default/bin/dart",
+    program = "${workspaceFolder}/lib/main.dart", -- adjust if you want staging/dev targets
+    cwd = "${workspaceFolder}",
+    toolArgs = { "run" },                         -- ensures "flutter run" is used
+  },
+}
+dap.adapters.flutter = {
+  type = "executable",
+  command = "flutter",
+  args = { "debug_adapter" },
+  options = {
+    detached = false,
+  },
+}
+dap.adapters.dart = {
+  type = "executable",
+  command = "flutter",
+  args = { "debug_adapter" },
+  options = {
+    detached = false,
+  },
+}
 
 
 -- 4. LSP ==============================================================================================================
