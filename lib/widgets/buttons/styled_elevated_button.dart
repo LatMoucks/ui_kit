@@ -122,8 +122,8 @@ class StyledElevatedButton extends StatelessWidget {
     final (bg, fg, border) = _resolveColors(colors, isDisabled);
 
     final style = ButtonStyle(
-      backgroundColor: WidgetStateProperty.all(bg),
-      foregroundColor: WidgetStateProperty.all(fg),
+      backgroundColor: Colors.green,
+      foregroundColor: Colors.purple,
       overlayColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.pressed) ||
             states.contains(WidgetState.hovered) ||
