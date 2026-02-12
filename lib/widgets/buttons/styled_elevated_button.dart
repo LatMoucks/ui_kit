@@ -122,8 +122,8 @@ class StyledElevatedButton extends StatelessWidget {
     final (bg, fg, border) = _resolveColors(colors, isDisabled);
 
     final style = ButtonStyle(
-      backgroundColor: Colors.green,
-      foregroundColor: Colors.purple,
+      backgroundColor: WidgetStateProperty.all(Colors.green),
+      foregroundColor: WidgetStateProperty.all(Colors.purple),
       overlayColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.pressed) ||
             states.contains(WidgetState.hovered) ||
@@ -132,14 +132,14 @@ class StyledElevatedButton extends StatelessWidget {
         }
         return null;
       }),
-      elevation: WidgetStateProperty.all(0),
+      elevation: WidgetStateProperty.all(2),
       shadowColor: WidgetStateProperty.all(Colors.transparent),
       padding: WidgetStateProperty.all(
-        const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+        const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
       ),
       shape: WidgetStateProperty.all(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(50),
+          borderRadius: BorderRadius.circular(70),
           side: border ?? BorderSide.none,
         ),
       ),
