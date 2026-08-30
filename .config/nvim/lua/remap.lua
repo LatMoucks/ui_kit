@@ -37,6 +37,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
 -- copy current file to clipboard
 -- :let @+ = expand('%:p')
+vim.keymap.set('n', '<leader>cp', "<cmd>let @+ = expand('%:p')<CR>", { noremap = true, silent = true })
 
 vim.keymap.set("n", "<leader>gb", function()
   local file = vim.fn.expand("%")
@@ -67,7 +68,6 @@ vim.keymap.set('n', 'bda', '<CMD>silent! bufdo bd<CR>', { desc = 'Delete all buf
 
 -- File operations
 vim.keymap.set("n", "<leader>w", "<cmd>w<cr>", { desc = "Write" })
-vim.keymap.set("n", "<leader>t", "<cmd>x<cr>", { desc = "Write & Quit" })
 vim.keymap.set('n', '<leader>we', '<cmd>wa<CR>', { noremap = true, silent = true })
 
 -- Flutter-specific
@@ -155,3 +155,30 @@ function replace_buffer_with_definition()
     vim.cmd('bdelete ' .. current_buf)
   end, 100)
 end
+
+local neotest = require("neotest")
+
+-- Run nearest test
+vim.keymap.set("n", "<leader>tn", function()
+  neotest.run.run()
+end, { desc = "Run nearest test" })
+
+-- Run current file
+vim.keymap.set("n", "<leader>tf", function()
+  neotest.run.run(vim.fn.expand("%"))
+end, { desc = "Run current test file" })
+
+-- Show summary panel
+vim.keymap.set("n", "<leader>ts", function()
+  neotest.summary.toggle()
+end, { desc = "Toggle test summary" })
+
+-- Watch current file for changes
+vim.keymap.set("n", "<leader>tw", function()
+  neotest.watch.toggle(vim.fn.expand("%"))
+end, { desc = "Watch current test file" })
+
+-- Stop all watches
+vim.keymap.set("n", "<leader>tx", function()
+  neotest.watch.stop()
+end, { desc = "Stop all test watchers" })

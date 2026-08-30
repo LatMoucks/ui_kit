@@ -20,6 +20,9 @@ return {
           dartSdkPath = "/Users/mloucks/fvm/default/bin/dart",
           program = "${workspaceFolder}/lib/main.dart",
           cwd = "${workspaceFolder}",
+          exceptionBreakpoints = {},
+          exception_breakpoints = {},
+          stopOnEntry = false,
           toolArgs = { "run" },
         },
       }
@@ -32,10 +35,17 @@ return {
           dartSdkPath = "/Users/mloucks/fvm/default/bin/dart",
           program = "${workspaceFolder}/lib/main.dart",
           cwd = "${workspaceFolder}",
+          exceptionBreakpoints = {},
+          exception_breakpoints = {},
+          stopOnEntry = false,
           toolArgs = { "run" },
         },
       }
       dap.adapters.flutter = {
+        exceptionBreakpoints = {},
+        exception_breakpoints = {},
+
+        stopOnEntry = false,
         type = "executable",
         command = "flutter",
         args = { "debug_adapter" },
@@ -44,6 +54,9 @@ return {
         },
       }
       dap.adapters.dart = {
+        exceptionBreakpoints = {},
+        exception_breakpoints = {},
+        stopOnEntry = false,
         type = "executable",
         command = "flutter",
         args = { "debug_adapter" },

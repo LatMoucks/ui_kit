@@ -13,10 +13,13 @@ require 'auto_cmds'
 
 -- 2. PLUGIN INSTALLATION =============================================================================================
 
+
 vim.pack.add {
   -- appearance
   "https://github.com/rebelot/kanagawa.nvim",
   'https://github.com/nvim-tree/nvim-web-devicons',
+  'https://github.com/lukas-reineke/indent-blankline.nvim',
+  'https://github.com/TheGLander/indent-rainbowline.nvim',
 
   -- navigation
   "https://github.com/stevearc/oil.nvim",
@@ -31,14 +34,20 @@ vim.pack.add {
   -- debugging
   'https://github.com/mfussenegger/nvim-dap',
   'https://github.com/rcarriga/nvim-dap-ui',
+  -- testing
+  'https://github.com/sidlatau/neotest-dart',
+  'https://github.com/nvim-neotest/neotest',
   -- dependency of nvim-dap-ui
   'https://github.com/nvim-neotest/nvim-nio',
   "https://github.com/nvim-lua/plenary.nvim",
   -- misc
   'https://github.com/stevearc/conform.nvim',
   'https://github.com/rmagatti/auto-session',
-  'https://github.com/windwp/nvim-autopairs'
+  'https://github.com/windwp/nvim-autopairs',
+  -- Copilot
+  'https://github.com/github/copilot.vim'
 }
+
 
 -- 3. PLUGIN SETUP =====================================================================================================
 
@@ -79,6 +88,8 @@ for _, filename in ipairs(files) do
   end
 end
 
+
+
 -- 3.a. kanagawa.nvim (colorscheme) ------------------------------------------------------------------------------------
 
 require "kanagawa".setup { ---@type KanagawaConfig
@@ -101,6 +112,17 @@ require("nvim-treesitter").setup {
   highlight = { enable = true },
 }
 
+-- 3.d. nvim-treesitter (treesitter parser management) -----------------------------------------------------------------
+local neotest = require("neotest")
+neotest.setup({
+  adapters = {
+    require("neotest-dart")({
+      command = "fvm flutter",
+      use_lsp = false,
+    }),
+  },
+})
+
 -- 6. DEBUGGING ========================================================================================================
 vim.diagnostic.config({
   signs = true,
@@ -109,50 +131,49 @@ vim.diagnostic.config({
   severity_sort = true,
 })
 
+vim.g.copilot_no_tab_map = true
+vim.g.copilot_assume_mapped = true
+vim.g.copilot_enabled = false
+vim.api.nvim_set_keymap("i", "<C-l>", 'copilot#Accept("<CR>")', { expr = true, silent = true })
 
-local dap = require("dap")
-dap.configurations.dart = {}
+-- Global variable to track Copilot state
+vim.g.my_copilot_enabled = false
+vim.api.nvim_create_user_command("CopilotToggle", function()
+  if vim.g.my_copilot_enabled then
+    vim.cmd("Copilot disable")
+    vim.g.my_copilot_enabled = false
+  else
+    vim.cmd("Copilot enable")
+    vim.g.my_copilot_enabled = true
+  end
+end, {})
 
-dap.configurations.flutter = {
-  {
-    name = "Launch Flutter App",
-    type = "flutter", -- 👈 important: force flutter instead of dart
-    request = "launch",
-    flutterSdkPath = "/Users/mloucks/fvm/default/bin/flutter",
-    dartSdkPath = "/Users/mloucks/fvm/default/bin/dart",
-    program = "${workspaceFolder}/lib/main.dart", -- adjust if you want staging/dev targets
-    cwd = "${workspaceFolder}",
-    toolArgs = { "run" },                         -- ensures "flutter run" is used
+vim.api.nvim_set_keymap("n", "<leader>ct", ":CopilotToggle<CR>", { noremap = true, silent = true })
+
+
+require('dap').defaults.flutter.exception_breakpoints = {}
+require('dap').defaults.fallback.exception_breakpoints = {}
+
+
+-- Workaround for https://github.com/neovim/neovim/issues/37204
+-- Dart LSP sends **.dart which nvim rewrites to **/**.dart (invalid)
+local orig_to_lpeg = vim.glob.to_lpeg
+vim.glob.to_lpeg = function(pattern)
+  pattern = pattern:gsub("%*%*/%*%*", "**/*")
+  return orig_to_lpeg(pattern)
+end
+
+local opts = {}
+opts = require("indent-rainbowline").make_opts(opts, {
+  colors = {
+    0x4f4b60,
+    0x475560,
+    0x564c60,
   },
-}
-dap.configurations.dart = {
-  {
-    name = "Launch Flutter App",
-    type = "flutter", -- 👈 important: force flutter instead of dart
-    request = "launch",
-    flutterSdkPath = "/Users/mloucks/fvm/default/bin/flutter",
-    dartSdkPath = "/Users/mloucks/fvm/default/bin/dart",
-    program = "${workspaceFolder}/lib/main.dart", -- adjust if you want staging/dev targets
-    cwd = "${workspaceFolder}",
-    toolArgs = { "run" },                         -- ensures "flutter run" is used
-  },
-}
-dap.adapters.flutter = {
-  type = "executable",
-  command = "flutter",
-  args = { "debug_adapter" },
-  options = {
-    detached = false,
-  },
-}
-dap.adapters.dart = {
-  type = "executable",
-  command = "flutter",
-  args = { "debug_adapter" },
-  options = {
-    detached = false,
-  },
-}
+  color_transparency = 0.50
+})
+
+require("ibl").setup(opts)
 
 
 -- 4. LSP ==============================================================================================================
